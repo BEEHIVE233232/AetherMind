@@ -1,19 +1,24 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
-import * as THREE from "three";
 import { NPCConfig, NPCData, NPCInteraction, PlayerAction, IntelligenceSettings } from "../../types/npc";
+
+interface Position {
+  x: number;
+  y: number;
+  z: number;
+}
 
 interface NPCSystemState {
   npcs: NPCData[];
-  playerPosition: THREE.Vector3;
+  playerPosition: Position;
   playerActionHistory: PlayerAction[];
   npcInteractions: Record<string, NPCInteraction[]>;
   intelligenceSettings: Record<number, IntelligenceSettings>;
   
   // Actions
   initializeNPCs: (configs: NPCConfig[]) => void;
-  setPlayerPosition: (position: THREE.Vector3) => void;
-  getPlayerPosition: () => THREE.Vector3;
+  setPlayerPosition: (position: Position) => void;
+  getPlayerPosition: () => Position;
   recordPlayerAction: (action: string, details?: any) => void;
   getPlayerActionHistory: () => PlayerAction[];
   recordNPCInteraction: (npcId: string, action: string, details?: any) => void;
@@ -199,7 +204,7 @@ const defaultIntelligenceSettings: Record<number, IntelligenceSettings> = {
 export const useNPCSystem = create<NPCSystemState>()(
   subscribeWithSelector((set, get) => ({
     npcs: [],
-    playerPosition: new THREE.Vector3(0, 1, 0),
+    playerPosition: { x: 0, y: 1, z: 0 },
     playerActionHistory: [],
     npcInteractions: {},
     intelligenceSettings: defaultIntelligenceSettings,
@@ -214,7 +219,7 @@ export const useNPCSystem = create<NPCSystemState>()(
       set({ npcs });
     },
 
-    setPlayerPosition: (position: THREE.Vector3) => {
+    setPlayerPosition: (position: Position) => {
       set({ playerPosition: position });
     },
 
