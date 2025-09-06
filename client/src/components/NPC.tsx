@@ -3,6 +3,7 @@ import { NPCConfig, NPCState } from "../types/npc";
 import { useNPCSystem } from "../lib/stores/useNPCSystem";
 import { BehaviorTree } from "../lib/ai/BehaviorTree";
 import { MemorySystem } from "../lib/ai/MemorySystem";
+import { getRandomDialogueForNPC, getStoryDialogueForNPC, getRandomStoryElement } from "../data/npcStories";
 
 interface NPCProps {
   config: NPCConfig;
@@ -30,6 +31,9 @@ export default function NPC({ config, position, id }: NPCProps) {
   const [currentDialogue, setCurrentDialogue] = useState("");
   const [isPlayerNearby, setIsPlayerNearby] = useState(false);
   const [patrolOffset, setPatrolOffset] = useState({ x: 0, y: 0 });
+  const [movementTarget, setMovementTarget] = useState({ x: 0, y: 0 });
+  const [lastMovementChange, setLastMovementChange] = useState(Date.now());
+  const [conversationCooldown, setConversationCooldown] = useState(0);
 
   const { 
     getPlayerPosition, 
@@ -73,7 +77,7 @@ export default function NPC({ config, position, id }: NPCProps) {
       setIsPlayerNearby(nowPlayerNearby);
 
       // Record interaction when player approaches
-      if (!wasPlayerNearby && nowPlayerNearby) {
+      if (!wasPlayerNearby && nowPlayerNearby && conversationCooldown <= 0) {
         recordNPCInteraction(id, 'approach', distanceToPlayer);
         memory.current.recordInteraction({
           type: 'player_approach',
@@ -82,36 +86,55 @@ export default function NPC({ config, position, id }: NPCProps) {
           emotionalImpact: 0.1
         });
 
-        // Generate greeting based on intelligence level
+        // Generate dynamic dialogue based on intelligence level
         if (config.intelligenceLevel >= 1) {
           const previousInteractions = memory.current.getInteractionHistory().length;
-          let greeting = "Hello there!";
+          let dialogue = "";
           
-          if (config.intelligenceLevel >= 2 && previousInteractions > 0) {
-            greeting = `Good to see you again! (${previousInteractions} previous encounters)`;
-          }
-          
+          // Higher intelligence NPCs have more varied conversations
           if (config.intelligenceLevel >= 3) {
-            const playerActions = getPlayerActionHistory();
-            const recentActions = playerActions.slice(-10);
-            if (recentActions.length > 5) {
-              greeting += " You've been quite active lately.";
+            // Random chance for story-related dialogue
+            if (Math.random() < 0.4) {
+              const randomStory = getRandomStoryElement();
+              const storyDialogue = getStoryDialogueForNPC(config.name, randomStory.id);
+              if (storyDialogue) {
+                dialogue = storyDialogue;
+                setNpcState(prev => ({ ...prev, emotion: 'excited' }));
+              }
+            }
+            
+            // If no story dialogue, use personal dialogue
+            if (!dialogue) {
+              dialogue = getRandomDialogueForNPC(config.name);
             }
           }
+          else if (config.intelligenceLevel >= 2 && previousInteractions > 0) {
+            dialogue = `Good to see you again! (${previousInteractions} previous encounters)`;
+          }
+          else {
+            dialogue = getRandomDialogueForNPC(config.name);
+          }
 
+          // Higher intelligence NPCs remember negative interactions
           if (config.intelligenceLevel >= 4) {
             const emotionalMemories = memory.current.getEmotionalMemories();
             if (emotionalMemories.some(m => m.type === 'attacked' && m.emotionalImpact < 0)) {
-              greeting = "Oh... it's you again. I remember what happened last time.";
+              dialogue = "Oh... it's you again. I remember what happened last time.";
               setNpcState(prev => ({ ...prev, emotion: 'wary' }));
             }
           }
 
-          setCurrentDialogue(greeting);
+          setCurrentDialogue(dialogue);
           setDialogueVisible(true);
+          setConversationCooldown(5000); // 5 second cooldown between conversations
           
-          setTimeout(() => setDialogueVisible(false), 3000);
+          setTimeout(() => setDialogueVisible(false), 4000);
         }
+      }
+      
+      // Update conversation cooldown
+      if (conversationCooldown > 0) {
+        setConversationCooldown(prev => Math.max(0, prev - deltaTime * 1000));
       }
 
       // Update behavior based on intelligence level and memory
@@ -125,12 +148,45 @@ export default function NPC({ config, position, id }: NPCProps) {
 
       setNpcState(newState);
 
-      // Simple patrol behavior for demonstration
-      if (newState.currentAction === 'patrol') {
-        const time = currentTime * 0.001; // Convert to seconds
-        const newOffsetX = Math.sin(time * 0.5) * 30;
-        const newOffsetY = Math.cos(time * 0.5) * 30;
-        setPatrolOffset({ x: newOffsetX, y: newOffsetY });
+      // Enhanced movement behavior
+      const now = Date.now();
+      
+      if (newState.currentAction === 'patrol' || !nowPlayerNearby) {
+        // More dynamic movement patterns based on intelligence
+        if (now - lastMovementChange > (5000 - config.intelligenceLevel * 300)) { // Smarter NPCs change direction more often
+          const movementRadius = 60 + config.intelligenceLevel * 10;
+          const newTargetX = (Math.random() - 0.5) * movementRadius;
+          const newTargetY = (Math.random() - 0.5) * movementRadius;
+          setMovementTarget({ x: newTargetX, y: newTargetY });
+          setLastMovementChange(now);
+        }
+        
+        // Smooth movement towards target
+        const targetDiff = {
+          x: movementTarget.x - patrolOffset.x,
+          y: movementTarget.y - patrolOffset.y
+        };
+        
+        const distance = Math.sqrt(targetDiff.x * targetDiff.x + targetDiff.y * targetDiff.y);
+        
+        if (distance > 5) {
+          const speed = 20 + config.intelligenceLevel * 3; // Smarter NPCs move slightly faster
+          const normalizedX = targetDiff.x / distance;
+          const normalizedY = targetDiff.y / distance;
+          
+          setPatrolOffset(prev => ({
+            x: prev.x + normalizedX * speed * deltaTime,
+            y: prev.y + normalizedY * speed * deltaTime
+          }));
+        }
+      }
+      
+      // Random idle conversations for high intelligence NPCs
+      if (config.intelligenceLevel >= 7 && !nowPlayerNearby && Math.random() < 0.0002) {
+        const randomThought = getRandomDialogueForNPC(config.name);
+        setCurrentDialogue(`*${randomThought}*`);
+        setDialogueVisible(true);
+        setTimeout(() => setDialogueVisible(false), 3000);
       }
 
       animationRef.current = requestAnimationFrame(animate);
