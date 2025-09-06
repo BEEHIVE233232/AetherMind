@@ -19,7 +19,7 @@ export const PERSONALITY_TYPES = {
       { name: 'confidence', value: 0.7, description: 'High self-assurance' },
       { name: 'patience', value: -0.5, description: 'Quick to anger' },
       { name: 'sociability', value: 0.2, description: 'Somewhat social but focused' }
-    ],
+    ] as PersonalityTrait[],
     conversationStyle: 'direct_and_challenging',
     questGenerationTendency: 'combat_focused',
     emotionalStability: 0.3,
@@ -32,7 +32,7 @@ export const PERSONALITY_TYPES = {
       { name: 'trust', value: -0.6, description: 'Difficult to trust others' },
       { name: 'loyalty', value: 0.8, description: 'Extremely loyal once trust is earned' },
       { name: 'patience', value: 0.6, description: 'Patient and thoughtful' }
-    ],
+    ] as PersonalityTrait[],
     conversationStyle: 'cautious_and_probing',
     questGenerationTendency: 'protection_focused',
     emotionalStability: 0.7,
@@ -45,7 +45,7 @@ export const PERSONALITY_TYPES = {
       { name: 'planning', value: 0.8, description: 'Always thinking ahead' },
       { name: 'manipulation', value: 0.3, description: 'Sometimes uses others for goals' },
       { name: 'patience', value: 0.7, description: 'Very patient and methodical' }
-    ],
+    ] as PersonalityTrait[],
     conversationStyle: 'analytical_and_probing',
     questGenerationTendency: 'complex_multi_stage',
     emotionalStability: 0.8,
@@ -58,7 +58,7 @@ export const PERSONALITY_TYPES = {
       { name: 'adaptability', value: 0.9, description: 'Quickly adjusts to situations' },
       { name: 'charm', value: 0.7, description: 'Naturally charismatic' },
       { name: 'loyalty', value: -0.3, description: 'Loyalty depends on benefits' }
-    ],
+    ] as PersonalityTrait[],
     conversationStyle: 'charming_and_persuasive',
     questGenerationTendency: 'reward_focused',
     emotionalStability: 0.5,
@@ -71,7 +71,7 @@ export const PERSONALITY_TYPES = {
       { name: 'patience', value: 0.8, description: 'Very patient and methodical' },
       { name: 'sociability', value: 0.3, description: 'Prefers books to people' },
       { name: 'wisdom', value: 0.8, description: 'Deep understanding of the world' }
-    ],
+    ] as PersonalityTrait[],
     conversationStyle: 'educational_and_verbose',
     questGenerationTendency: 'knowledge_focused',
     emotionalStability: 0.9,
@@ -84,7 +84,7 @@ export const PERSONALITY_TYPES = {
       { name: 'optimism', value: 0.8, description: 'Always sees the bright side' },
       { name: 'sociability', value: 0.9, description: 'Loves interacting with people' },
       { name: 'trust', value: 0.6, description: 'Generally trusting of others' }
-    ],
+    ] as PersonalityTrait[],
     conversationStyle: 'warm_and_encouraging',
     questGenerationTendency: 'helping_focused',
     emotionalStability: 0.8,

@@ -156,6 +156,129 @@ export default function NPC({ config, position, id }: NPCProps) {
     }
   };
 
+  // Get character-specific sprite design based on name
+  const getCharacterSprite = (name: string) => {
+    const baseName = name.split(' ')[0]; // Get first name only
+    
+    switch (baseName) {
+      case 'Lewis': // Mayor - mustache and formal look
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Hat */}
+            <div style={{ position: 'absolute', top: '2px', left: '4px', width: '20px', height: '8px', backgroundColor: '#5D4037', borderRadius: '8px 8px 4px 4px' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '8px', left: '6px', width: '16px', height: '12px', backgroundColor: '#FFDBCB', borderRadius: '2px' }} />
+            {/* Mustache */}
+            <div style={{ position: 'absolute', top: '14px', left: '10px', width: '8px', height: '3px', backgroundColor: '#8D6E63', borderRadius: '2px' }} />
+            {/* Body */}
+            <div style={{ position: 'absolute', top: '18px', left: '8px', width: '12px', height: '10px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '2px' }} />
+          </div>
+        );
+        
+      case 'Pierre': // Shopkeeper - apron
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Hair */}
+            <div style={{ position: 'absolute', top: '2px', left: '6px', width: '16px', height: '8px', backgroundColor: '#6D4C41', borderRadius: '8px 8px 0 0' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '8px', left: '6px', width: '16px', height: '10px', backgroundColor: '#FFDBCB' }} />
+            {/* Apron */}
+            <div style={{ position: 'absolute', top: '16px', left: '4px', width: '20px', height: '12px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '4px' }} />
+            {/* Apron strings */}
+            <div style={{ position: 'absolute', top: '18px', left: '2px', width: '2px', height: '8px', backgroundColor: '#FFF' }} />
+            <div style={{ position: 'absolute', top: '18px', right: '2px', width: '2px', height: '8px', backgroundColor: '#FFF' }} />
+          </div>
+        );
+        
+      case 'Abigail': // Purple hair adventurer
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Purple hair */}
+            <div style={{ position: 'absolute', top: '1px', left: '4px', width: '20px', height: '12px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '10px 10px 4px 4px' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '10px', left: '8px', width: '12px', height: '10px', backgroundColor: '#FFDBCB' }} />
+            {/* Body */}
+            <div style={{ position: 'absolute', top: '18px', left: '8px', width: '12px', height: '10px', backgroundColor: '#1976D2', borderRadius: '2px' }} />
+          </div>
+        );
+        
+      case 'Harvey': // Doctor with mustache
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Hair */}
+            <div style={{ position: 'absolute', top: '2px', left: '6px', width: '16px', height: '8px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '8px 8px 0 0' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '8px', left: '6px', width: '16px', height: '10px', backgroundColor: '#FFDBCB' }} />
+            {/* Glasses */}
+            <div style={{ position: 'absolute', top: '10px', left: '8px', width: '4px', height: '4px', border: '1px solid #333', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.3)' }} />
+            <div style={{ position: 'absolute', top: '10px', right: '8px', width: '4px', height: '4px', border: '1px solid #333', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.3)' }} />
+            {/* Mustache */}
+            <div style={{ position: 'absolute', top: '14px', left: '10px', width: '8px', height: '2px', backgroundColor: '#5D4037', borderRadius: '1px' }} />
+            {/* Lab coat */}
+            <div style={{ position: 'absolute', top: '16px', left: '6px', width: '16px', height: '12px', backgroundColor: '#FFF', borderRadius: '2px' }} />
+          </div>
+        );
+        
+      case 'Robin': // Carpenter with orange hair
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Orange hair */}
+            <div style={{ position: 'absolute', top: '1px', left: '4px', width: '20px', height: '10px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '8px 8px 4px 4px' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '8px', left: '6px', width: '16px', height: '10px', backgroundColor: '#FFDBCB' }} />
+            {/* Work shirt */}
+            <div style={{ position: 'absolute', top: '16px', left: '6px', width: '16px', height: '12px', backgroundColor: '#8D6E63', borderRadius: '2px' }} />
+            {/* Tool belt */}
+            <div style={{ position: 'absolute', top: '24px', left: '4px', width: '20px', height: '3px', backgroundColor: '#5D4037' }} />
+          </div>
+        );
+        
+      case 'Wizard': // Purple robes with hat
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Wizard hat */}
+            <div style={{ position: 'absolute', top: '-2px', left: '8px', width: '12px', height: '16px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '50% 50% 0 0' }} />
+            {/* Hat tip */}
+            <div style={{ position: 'absolute', top: '2px', left: '16px', width: '6px', height: '6px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '50%' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '10px', left: '8px', width: '12px', height: '8px', backgroundColor: '#FFDBCB' }} />
+            {/* Beard */}
+            <div style={{ position: 'absolute', top: '16px', left: '8px', width: '12px', height: '6px', backgroundColor: '#FFF', borderRadius: '0 0 6px 6px' }} />
+            {/* Robes */}
+            <div style={{ position: 'absolute', top: '18px', left: '6px', width: '16px', height: '10px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '4px' }} />
+          </div>
+        );
+        
+      case 'Krobus': // Shadow person
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Shadow form */}
+            <div style={{ position: 'absolute', top: '2px', left: '4px', width: '20px', height: '26px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '8px 8px 16px 16px' }} />
+            {/* Eyes */}
+            <div style={{ position: 'absolute', top: '8px', left: '8px', width: '3px', height: '6px', backgroundColor: '#FFD700', borderRadius: '50%' }} />
+            <div style={{ position: 'absolute', top: '8px', right: '8px', width: '3px', height: '6px', backgroundColor: '#FFD700', borderRadius: '50%' }} />
+            {/* Mouth */}
+            <div style={{ position: 'absolute', top: '18px', left: '50%', transform: 'translateX(-50%)', width: '6px', height: '2px', backgroundColor: '#FFD700' }} />
+          </div>
+        );
+        
+      default: // Generic villager
+        return (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Hair */}
+            <div style={{ position: 'absolute', top: '2px', left: '6px', width: '16px', height: '8px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '8px 8px 0 0' }} />
+            {/* Face */}
+            <div style={{ position: 'absolute', top: '8px', left: '6px', width: '16px', height: '10px', backgroundColor: '#FFDBCB' }} />
+            {/* Eyes */}
+            <div style={{ position: 'absolute', top: '10px', left: '9px', width: '2px', height: '2px', backgroundColor: '#333', borderRadius: '50%' }} />
+            <div style={{ position: 'absolute', top: '10px', right: '9px', width: '2px', height: '2px', backgroundColor: '#333', borderRadius: '50%' }} />
+            {/* Body */}
+            <div style={{ position: 'absolute', top: '16px', left: '8px', width: '12px', height: '12px', backgroundColor: getEmotionColor(npcState.emotion), borderRadius: '2px' }} />
+          </div>
+        );
+    }
+  };
+
   return (
     <div style={{
       position: 'absolute',
@@ -164,49 +287,15 @@ export default function NPC({ config, position, id }: NPCProps) {
       transform: 'translate(-50%, -50%)',
       zIndex: 50
     }}>
-      {/* NPC Sprite */}
+      {/* Stardew Valley-style NPC Sprite */}
       <div style={{
         width: '28px',
         height: '28px',
-        backgroundColor: getEmotionColor(npcState.emotion),
         imageRendering: 'pixelated',
-        borderRadius: '3px',
         boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
-        position: 'relative',
-        border: '2px solid rgba(255,255,255,0.3)'
+        position: 'relative'
       }}>
-        {/* Simple face based on emotion */}
-        <div style={{
-          position: 'absolute',
-          top: '6px',
-          left: '6px',
-          width: '4px',
-          height: '4px',
-          backgroundColor: npcState.emotion === 'angry' ? 'red' : 'white',
-          borderRadius: '50%'
-        }} />
-        <div style={{
-          position: 'absolute',
-          top: '6px',
-          right: '6px',
-          width: '4px',
-          height: '4px',
-          backgroundColor: npcState.emotion === 'angry' ? 'red' : 'white',
-          borderRadius: '50%'
-        }} />
-        
-        {/* Mouth based on emotion */}
-        <div style={{
-          position: 'absolute',
-          bottom: '6px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '8px',
-          height: '2px',
-          backgroundColor: 'white',
-          borderRadius: npcState.emotion === 'happy' ? '0 0 4px 4px' : 
-                         npcState.emotion === 'angry' ? '4px 4px 0 0' : '1px'
-        }} />
+        {getCharacterSprite(config.name)}
       </div>
 
       {/* Intelligence Level Indicator */}

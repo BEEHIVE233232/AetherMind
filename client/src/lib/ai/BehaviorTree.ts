@@ -1,10 +1,15 @@
-import * as THREE from "three";
 import { NPCConfig, NPCState } from "../../types/npc";
 import { MemorySystem } from "./MemorySystem";
 import { getIntelligenceLevel } from "./IntelligenceLevels";
 
+interface Position {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface BehaviorContext {
-  playerPosition: THREE.Vector3;
+  playerPosition: Position;
   playerNearby: boolean;
   distanceToPlayer: number;
   memory: MemorySystem;
@@ -100,7 +105,7 @@ export class BehaviorTree {
   constructor(config: NPCConfig) {
     this.config = config;
     this.npcState = {
-      position: new THREE.Vector3(...config.spawnPosition),
+      position: { x: config.spawnPosition[0], y: config.spawnPosition[1], z: config.spawnPosition[2] } as any,
       health: 100,
       emotion: 'neutral',
       currentAction: 'idle',
