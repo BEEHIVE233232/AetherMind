@@ -1,32 +1,96 @@
-import { Canvas } from "@react-three/fiber";
-import { Suspense, useState } from "react";
-import { KeyboardControls } from "@react-three/drei";
+import { useState, useEffect, useRef } from "react";
 import "@fontsource/inter";
 import Game from "./components/Game";
 import DeveloperInterface from "./components/DeveloperInterface";
 import { useAudio } from "./lib/stores/useAudio";
 
-// Define control keys for the game
-const controls = [
-  { name: "forward", keys: ["KeyW", "ArrowUp"] },
-  { name: "backward", keys: ["KeyS", "ArrowDown"] },
-  { name: "leftward", keys: ["KeyA", "ArrowLeft"] },
-  { name: "rightward", keys: ["KeyD", "ArrowRight"] },
-  { name: "interact", keys: ["KeyE"] },
-  { name: "openMenu", keys: ["Tab"] },
-];
-
 export type Controls = "forward" | "backward" | "leftward" | "rightward" | "interact" | "openMenu";
+
+// Create a global keyboard state
+export const keyboardState = {
+  forward: false,
+  backward: false,
+  leftward: false,
+  rightward: false,
+  interact: false,
+  openMenu: false
+};
 
 function App() {
   const [showDeveloperInterface, setShowDeveloperInterface] = useState(false);
   const { toggleMute } = useAudio();
+  const keyStateRef = useRef(keyboardState);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      switch (event.code) {
+        case 'KeyW':
+        case 'ArrowUp':
+          keyStateRef.current.forward = true;
+          break;
+        case 'KeyS':
+        case 'ArrowDown':
+          keyStateRef.current.backward = true;
+          break;
+        case 'KeyA':
+        case 'ArrowLeft':
+          keyStateRef.current.leftward = true;
+          break;
+        case 'KeyD':
+        case 'ArrowRight':
+          keyStateRef.current.rightward = true;
+          break;
+        case 'KeyE':
+          keyStateRef.current.interact = true;
+          break;
+        case 'Tab':
+          event.preventDefault();
+          keyStateRef.current.openMenu = !keyStateRef.current.openMenu;
+          break;
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      switch (event.code) {
+        case 'KeyW':
+        case 'ArrowUp':
+          keyStateRef.current.forward = false;
+          break;
+        case 'KeyS':
+        case 'ArrowDown':
+          keyStateRef.current.backward = false;
+          break;
+        case 'KeyA':
+        case 'ArrowLeft':
+          keyStateRef.current.leftward = false;
+          break;
+        case 'KeyD':
+        case 'ArrowRight':
+          keyStateRef.current.rightward = false;
+          break;
+        case 'KeyE':
+          keyStateRef.current.interact = false;
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
+  // Make keyboard state globally accessible
+  useEffect(() => {
+    (window as any).getKeyboardState = () => keyStateRef.current;
+  }, []);
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
-      <KeyboardControls map={controls}>
-        <Game />
-      </KeyboardControls>
+      <Game />
       
       {/* Developer Interface Toggle */}
       <div style={{ 

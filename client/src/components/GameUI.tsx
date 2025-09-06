@@ -1,16 +1,13 @@
 import { useState, useEffect } from "react";
-import { useKeyboardControls } from "@react-three/drei";
-import { Controls } from "../App";
 import { useNPCSystem } from "../lib/stores/useNPCSystem";
 
 export default function GameUI() {
-  const [, getKeys] = useKeyboardControls<Controls>();
   const [showInstructions, setShowInstructions] = useState(true);
   const { playerActionHistory, npcInteractions, intelligenceSettings } = useNPCSystem();
 
   useEffect(() => {
     const checkKeys = () => {
-      const keys = getKeys();
+      const keys = (window as any).getKeyboardState?.() || {};
       if (keys.openMenu) {
         setShowInstructions(!showInstructions);
       }
@@ -18,7 +15,7 @@ export default function GameUI() {
 
     const interval = setInterval(checkKeys, 100);
     return () => clearInterval(interval);
-  }, [getKeys, showInstructions]);
+  }, [showInstructions]);
 
   return (
     <>
